@@ -13,29 +13,74 @@ import { JwtAuthGuard } from './authGrard/JwtAuthGuard';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule } from '@nestjs/config';
 import { MasterModule } from './modules/master/master.module';
+import { BookingModule } from './modules/booking/booking.module';
+import { DocumentsModule } from './modules/documents/documents.module';
+import { PaymentModule } from './modules/payment/payment.module';
+import { AccountTransactionModule } from './modules/account_transaction/account_transaction.module';
+import { AccountTransactionDetailsModule } from './modules/account_transaction_details/account_transaction_details.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ContactModule } from './modules/contact/contact.module';
+import { CallBackModule } from './modules/call-back/call-back.module';
 @Module({
   imports: [
-     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-     ConfigModule.forRoot({
+    ScheduleModule.forRoot(), // ← add this
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    ConfigModule.forRoot({
       isGlobal: true, // 🔥 IMPORTANT
     }),
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: 'localhost',
-      port: 5432,
-      username: 'postgres',
-      password: 'postgres',
-      database: 'tripease',
-      autoLoadEntities: true,
-      synchronize: true, // ❗ only for development
-    }),
-     JwtModule.register({
-      secret:  process.env.JWT_ACCESS_SECRET,
+  TypeOrmModule.forRoot({
+  type: process.env.DB_TYPE as 'postgres' | 'mysql',
+
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+
+  username: process.env.DB_USERNAME,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_DATABASE,
+
+  autoLoadEntities: true,
+
+  synchronize: process.env.NODE_ENV === 'development',
+
+  ssl: false,
+
+  extra: {
+    max: 100,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 2000,
+  },
+}),
+    // TypeOrmModule.forRoot({
+    //   type: 'postgres',
+    //   host: 'localhost',
+    //   port: 5432,
+    //   username: 'postgres',
+    //   password: 'postgres',
+    //   database: 'tripease',
+    //   autoLoadEntities: true,
+    //   synchronize: true, // ❗ only for development
+
+    //   extra: {
+    //     max: 1000,
+    //     idleTimeoutMillis: 30000,
+    //     connectionTimeoutMillis: 2000,
+    //   },
+    // }),
+    JwtModule.register({
+      secret: process.env.JWT_ACCESS_SECRET,
       signOptions: { expiresIn: '15m' }, // access token
     }),
 
     AccessManagementModule,
-    MasterModule
+    MasterModule,
+    BookingModule,
+    DocumentsModule,
+    PaymentModule,
+    AccountTransactionModule,
+    AccountTransactionDetailsModule,
+    ContactModule,
+    CallBackModule
   ],
 
   controllers: [AppController],
@@ -50,4 +95,4 @@ import { MasterModule } from './modules/master/master.module';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

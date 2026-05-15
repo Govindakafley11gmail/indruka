@@ -205,9 +205,9 @@ async update(id: string, updateUserDto: UpdateUserDto) {
 
   }
   async login(loginDto: any) {
-    const { email, password } = loginDto;
+    const { employee_id, password } = loginDto;
     const user = await this.userRepository.findOne({
-      where: { email, is_active: true },
+      where: { employee_id, is_active: true },
     });
 
     if (!user) {
@@ -233,7 +233,7 @@ async update(id: string, updateUserDto: UpdateUserDto) {
 
     const accessToken = this.jwtService.sign(payload, {
       secret: process.env.JWT_ACCESS_SECRET,
-      expiresIn: '15m',
+      expiresIn: '1600m',
     });
 
     const refreshToken = this.jwtService.sign(payload, {
