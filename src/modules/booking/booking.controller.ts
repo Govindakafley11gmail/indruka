@@ -7,16 +7,18 @@ import {
   Patch,
   Param,
   Query,
+  SetMetadata,
 } from '@nestjs/common';
 import { BookingService } from './booking.service';
 import { CreateBookingDto, CreateBookingPartyDto } from './dto/create-booking.dto';
 import { BookingUpdateDto, UpdateBookingDto, UpdateDto } from './dto/update-booking.dto';
 import { BookingStatus } from './entities/booking.entity';
+export const Public = () => SetMetadata('isPublic', true);
 
 @Controller('bookings')
 export class BookingController {
   constructor(private readonly bookingService: BookingService) { }
-
+@Public()
   // ✅ CREATE BOOKING (with parties)
   @Post()
   create(@Body() createBookingDto: CreateBookingDto) {
